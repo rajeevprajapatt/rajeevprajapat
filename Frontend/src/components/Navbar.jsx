@@ -76,7 +76,7 @@ const Navbar = () => {
                 }}
                 className="grad-text font-syne font-extrabold text-[1.4rem] no-underline"
             >
-                {personalInfo.initials}
+                {personalInfo.initials}.
             </motion.a>
 
             {/* Desktop Links */}
@@ -106,106 +106,38 @@ const Navbar = () => {
                 ))}
             </ul>
 
+            <button
+                onClick={() => setMenuOpen(o => !o)}
+                className="flex md:hidden bg-none border-none cursor-pointer text-(--text) text-[1.4rem]"
+            >
+                {menuOpen ? '✕' : '☰'}
+            </button>
 
-            {/* <ul style={{ display: 'flex', gap: '2rem', listStyle: 'none', alignItems: 'center' }}
-                className="hidden md:flex">
-                {NAV_LINKS.map(link => (
-                    <li key={link.href}>
-                        <a
-                            href={link.href}
-                            onClick={e => { e.preventDefault(); scrollTo(link.href) }}
-                            style={{
-                                color: activeSection === link.href.replace('#', '') ? 'var(--cyan)' : 'var(--text2)',
-                                textDecoration: 'none',
-                                fontSize: '0.875rem',
-                                fontWeight: 500,
-                                letterSpacing: '0.03em',
-                                transition: 'color 0.2s',
-                                position: 'relative',
-                                paddingBottom: '4px',
-                            }}
-                        >
-                            {link.label}
-                            {activeSection === link.href.replace('#', '') && (
-                                <motion.span
-                                    layoutId="nav-underline"
-                                    style={{
-                                        position: 'absolute', bottom: 0, left: 0, right: 0,
-                                        height: '1.5px',
-                                        background: 'var(--grad)',
-                                        borderRadius: '2px',
-                                    }}
-                                />
-                            )}
-                        </a>
-                    </li>
-                ))}
-            </ul> */}
-
-            {/* Right controls */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                {/* <motion.button
-                    onClick={toggleDark}
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    style={{
-                        background: 'var(--glass)', border: '1px solid var(--border2)',
-                        color: 'var(--text)', padding: '0.4rem 0.9rem',
-                        borderRadius: '20px', fontSize: '0.8rem',
-                        cursor: 'pointer', fontFamily: 'DM Sans, sans-serif',
-                        transition: 'all 0.2s', backdropFilter: 'blur(10px)',
-                    }}
-                >
-                    {darkMode ? '☀️ Light' : '🌙 Dark'}
-                </motion.button> */}
-
-                {/* Hamburger — mobile */}
-                {/* <button
-                    onClick={() => setMenuOpen(o => !o)}
-                    className="flex md:hidden"
-                    style={{
-                        background: 'none', border: 'none', cursor: 'pointer',
-                        color: 'var(--text)', fontSize: '1.4rem',
-                    }}
-                    aria-label="Toggle menu"
-                >
-                    {menuOpen ? '✕' : '☰'}
-                </button> */}
-            </div>
-
-            {/* Mobile Menu */}
-            {/* <AnimatePresence>
+            {/* Mobile Links */}
+            <AnimatePresence>
                 {menuOpen && (
                     <motion.div
                         initial={{ opacity: 0, y: -20 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -20 }}
                         transition={{ duration: 0.25 }}
-                        style={{
-                            position: 'absolute', top: '64px', left: 0, right: 0,
-                            background: 'rgba(5,7,15,0.97)',
-                            backdropFilter: 'blur(20px)',
-                            borderBottom: '1px solid var(--border)',
-                            padding: '1.5rem 5%',
-                            display: 'flex', flexDirection: 'column', gap: '1.5rem',
-                        }}
+                        className='absolute top-16 left-0 right-0 border-(--border)
+                                flex flex-col gap-6 px-[5%] py-6'
                     >
                         {NAV_LINKS.map(link => (
                             <a
                                 key={link.href}
                                 href={link.href}
                                 onClick={e => { e.preventDefault(); scrollTo(link.href) }}
-                                style={{
-                                    color: activeSection === link.href.replace('#', '') ? 'var(--cyan)' : 'var(--text2)',
-                                    textDecoration: 'none', fontSize: '1rem', fontWeight: 500,
-                                }}
-                            >
-                                {link.label}
-                            </a>
+                                className={`${activeSection === link.href.replace('#', '') ? 'text-(--cyan)' : 'text-(--text2)'}
+                                            no-underline text-md font-medium
+                                `}  
+                            >{link.label}</a>
                         ))}
                     </motion.div>
                 )}
-            </AnimatePresence> */}
+            </AnimatePresence>
+
         </motion.nav>
     )
 }
