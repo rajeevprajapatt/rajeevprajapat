@@ -1,46 +1,46 @@
+
 import React, { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { personalInfo } from '../data/portfolioData'
-import { useScroll } from "framer-motion"
 
 const NAV_LINKS = [
-    { label: 'Home', href: '#home' },
     { label: 'About', href: '#about' },
     { label: 'Skills', href: '#skills' },
     { label: 'Projects', href: '#projects' },
+    { label: 'Experience', href: '#experience' },
+    { label: 'DSA', href: '#dsa' },
     { label: 'Contact', href: '#contact' },
 ]
 
-const Navbar = () => {
+const Navbar = ({ darkMode, toggleDark }) => {
     const [scrolled, setScrolled] = useState(false)
     const [menuOpen, setMenuOpen] = useState(false)
-    const [activeSection, setActiveSection] = useState('home')
-    const { scrollYProgress } = useScroll()
+    const [activeSection, setActive] = useState('')
 
+    // Scroll detection
     useEffect(() => {
-        const onScroll = () => {
-            setScrolled(window.scrollY > 20)
-        }
+        const onScroll = () => setScrolled(window.scrollY > 20)
+
         window.addEventListener('scroll', onScroll)
-        return () => {
-            window.removeEventListener('scroll', onScroll)
-        }
+        onScroll()
+
+        return () => window.removeEventListener('scroll', onScroll)
     }, [])
 
+    // Active section tracker
     useEffect(() => {
-        const sections = NAV_LINKS.map(link => link.href.replace('#', ''))
+        const ids = NAV_LINKS.map(l => l.href.replace('#', ''))
+
         const obs = new IntersectionObserver(
             entries => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        console.log(entry.target.id)
-                        setActiveSection(entry.target.id)
-                    }
+                entries.forEach(e => {
+                    if (e.isIntersecting) setActive(e.target.id)
                 })
             },
             { rootMargin: '-40% 0px -55% 0px' }
         )
-        sections.forEach(id => {
+
+        ids.forEach(id => {
             const el = document.getElementById(id)
             if (el) obs.observe(el)
         })
@@ -48,12 +48,13 @@ const Navbar = () => {
         return () => obs.disconnect()
     }, [])
 
+    // Smooth scrolling
     const scrollTo = (href) => {
         setMenuOpen(false)
-        document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' })
+        document.querySelector(href)?.scrollIntoView({
+            behavior: 'smooth'
+        })
     }
-
-    console.log("Active Section:", activeSection)
 
     return (
         <motion.nav
@@ -61,78 +62,141 @@ const Navbar = () => {
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 0.6, ease: 'easeOut' }}
             className={`
-                fixed top-0 left-0 right-0 h-16 z-50 backdrop-blur-2xl
-                ${scrolled ? 'border-b border-[--border]' : 'border-b-transparent'}
-                ${scrolled ? 'bg-[rgba(5,7,15,0.85)]' : 'bg-transparent'}
-                flex items-center justify-between 
-                px-[5%] transition-[background,border-color] duration-400
+                fixed top-0 left-0 right-0 h-16 z-100
+                backdrop-blur-[20px]
+                ${scrolled
+                    ? 'border-b border-(--border) bg-[rgba(5,7,15,0.85)]'
+                    : 'border-b border-transparent bg-transparent'
+                }
+                flex items-center justify-between
+                px-5 sm:px-8 md:px-12 lg:px-16 xl:px-[5%]
+                transition-[background,border-color] duration-400
             `}
         >
+
+            {/* Logo */}
             <motion.a
                 href="#home"
-                onClick={(e) => {
+                onClick={e => {
                     e.preventDefault()
                     scrollTo('#home')
                 }}
-                className="grad-text font-syne font-extrabold text-[1.4rem] no-underline"
+                className="grad-text shrink-0 no-underline"
+                style={{
+                    fontFamily: 'Syne, sans-serif',
+                    fontWeight: 800,
+                    fontSize: '1.4rem'
+                }}
+                whileHover={{ scale: 1.05 }}
             >
                 {personalInfo.initials}.
             </motion.a>
 
             {/* Desktop Links */}
-            <ul className="hidden md:flex gap-8 list-none items-center">
+            <ul className="hidden lg:flex gap-5 xl:gap-8 list-none items-center">
                 {NAV_LINKS.map(link => (
                     <li key={link.href}>
                         <a
                             href={link.href}
-                            onClick={e => { e.preventDefault(); scrollTo(link.href) }}
-                            className={`${activeSection === link.href.replace('#', '') ? 'text-(--cyan)' : 'text-(--text2)'}
-                                        no-underline text-[0.875rem] font-semibold tracking-wide
-                                        relative pb-1 transition-colors duration-200
-                            `}
+                            onClick={e => {
+                                e.preventDefault()
+                                scrollTo(link.href)
+                            }}
+                            className="no-underline text-sm font-medium tracking-wide relative pb-1 transition-colors duration-200"
+                            style={{
+                                color: activeSection === link.href.replace('#', '')
+                                    ? 'var(--cyan)'
+                                    : 'var(--text2)'
+                            }}
                         >
                             {link.label}
-                            {activeSection === link.href.replace('#', '') &&
-                                (
-                                    <motion.span
-                                        layoutId='nav-underline'
-                                        className='absolute bottom-0 left-0 right-0
-                                                    h-[1.5px] bg-(--cyan) border-radius-20px'
-                                    />
-                                )
-                            }
+
+                            {activeSection === link.href.replace('#', '') && (
+                                <motion.span
+                                    layoutId="nav-underline"
+                                    className="absolute bottom-0 left-0 right-0 h-[1.5px] rounded-full"
+                                    style={{ background: 'var(--grad)' }}
+                                />
+                            )}
                         </a>
                     </li>
                 ))}
             </ul>
 
-            <button
-                onClick={() => setMenuOpen(o => !o)}
-                className="flex md:hidden bg-none border-none cursor-pointer text-(--text) text-[1.4rem]"
-            >
-                {menuOpen ? '✕' : '☰'}
-            </button>
+            {/* Right Controls */}
+            <div className="flex items-center gap-2 sm:gap-3">
 
-            {/* Mobile Links */}
+                {/* Theme Toggle */}
+                {/* <motion.button
+                    onClick={toggleDark}
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    className="whitespace-nowrap"
+                    style={{
+                        background: 'var(--glass)',
+                        border: '1px solid var(--border2)',
+                        color: 'var(--text)',
+                        padding: '0.4rem 0.7rem',
+                        borderRadius: '20px',
+                        fontSize: '0.75rem',
+                        cursor: 'pointer',
+                        fontFamily: 'DM Sans, sans-serif',
+                        transition: 'all 0.2s',
+                        backdropFilter: 'blur(10px)'
+                    }}
+                >
+                    {darkMode ? '☀️ Light' : '🌙 Dark'}
+                </motion.button> */}
+
+                {/* Hamburger */}
+                <button
+                    onClick={() => setMenuOpen(o => !o)}
+                    className="flex lg:hidden items-center justify-center w-9 h-9 text-xl"
+                    style={{
+                        background: 'none',
+                        border: 'none',
+                        cursor: 'pointer',
+                        color: 'var(--text)'
+                    }}
+                    aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+                    aria-expanded={menuOpen}
+                >
+                    {menuOpen ? '✕' : '☰'}
+                </button>
+            </div>
+
+            {/* Mobile / Tablet Menu */}
             <AnimatePresence>
                 {menuOpen && (
                     <motion.div
-                        initial={{ opacity: 0, y: -20 }}
+                        initial={{ opacity: 0, y: -15 }}
                         animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -20 }}
+                        exit={{ opacity: 0, y: -15 }}
                         transition={{ duration: 0.25 }}
-                        className='absolute top-16 left-0 right-0 border-(--border)
-                                flex flex-col gap-6 px-[5%] py-6'
+                        className="absolute top-16 left-0 right-0 flex flex-col gap-5 px-5 sm:px-8 py-6 lg:hidden"
+                        style={{
+                            background: 'rgba(5,7,15,0.97)',
+                            backdropFilter: 'blur(20px)',
+                            borderBottom: '1px solid var(--border)'
+                        }}
                     >
                         {NAV_LINKS.map(link => (
                             <a
                                 key={link.href}
                                 href={link.href}
-                                onClick={e => { e.preventDefault(); scrollTo(link.href) }}
-                                className={`${activeSection === link.href.replace('#', '') ? 'text-(--cyan)' : 'text-(--text2)'}
-                                            no-underline text-md font-medium
-                                `}  
-                            >{link.label}</a>
+                                onClick={e => {
+                                    e.preventDefault()
+                                    scrollTo(link.href)
+                                }}
+                                className="no-underline text-base font-medium transition-colors duration-200"
+                                style={{
+                                    color: activeSection === link.href.replace('#', '')
+                                        ? 'var(--cyan)'
+                                        : 'var(--text2)'
+                                }}
+                            >
+                                {link.label}
+                            </a>
                         ))}
                     </motion.div>
                 )}
